@@ -36,6 +36,7 @@ import { UNIT_TYPES } from '@/constants/unitTypes';
 import { AnimatePresence, motion } from 'motion/react';
 import { formatCurrency } from '@/functions/formatCurrency';
 import { AppLoader } from '../Loader/app-loader';
+import { playSound } from '@/functions/playSound';
 
 type TFormMode = 'default' | 'voice';
 
@@ -56,7 +57,7 @@ export const AddProductForm = ({
   const [isLoading, startAddProductTransition] = useTransition();
   const isButtonDisabled = user ? !user.emailVerified : false;
 
-  const { productsList } = useShoplistContext();
+  const { productsList, totalValue } = useShoplistContext();
 
   const { isListening, startListening, stopListening } = useSpeech((text) => {
     console.log(text);
@@ -146,10 +147,16 @@ export const AddProductForm = ({
       try {
         await addPurchaseItem(productsList?.id as string, item);
 
+        const addedContrib = Number(item.value) * Number(item.quantity);
+        const shouldShowTotal = item.checked && addedContrib > 0;
         sendToastMessage({
           title: 'Produto adicionado com sucesso!',
           type: 'success',
+          options: shouldShowTotal
+            ? { changeValueVariant: 'up', currentTotal: totalValue, totalValue: totalValue + addedContrib }
+            : undefined,
         });
+        playSound('add');
 
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.productsList, productsList?.id],

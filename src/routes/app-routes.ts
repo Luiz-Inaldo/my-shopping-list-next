@@ -34,12 +34,18 @@ export const APP_ROUTES = {
             sobre: {
                 name: "/menu/sobre"
             },
+            agentTokens: {
+                name: "/menu/agent-tokens"
+            },
         },
         userInfo: {
             name: (token: string) => `/auth/login/google/user-info/${token}`
         },
         statistics: {
             name: "/statistics"
+        },
+        notifications: {
+            name: "/notifications"
         }
     },
     public: {
